@@ -2,7 +2,10 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 // Add a line here for each new page (Queue, Dashboard, Alerts...)
-const NAV = [{ to: '/', label: 'Overview', end: true }];
+const NAV = [
+  { to: '/', label: 'Overview', end: true },
+  { to: '/queue', label: 'Queue' },
+];
 
 export default function AppLayout() {
   const { user, logout } = useAuth();
