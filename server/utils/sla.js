@@ -33,4 +33,22 @@ function getSlaInfo(ticket) {
   };
 }
 
-module.exports = { getSlaInfo };
+// SQL that gives the target seconds for a ticket, built from constants.js.
+// Everything in it comes from our own constants, never from a user.
+function targetSecondsSql(alias) {
+  let sql = 'CASE ' + alias + '.priority';
+  for (const priority of Object.keys(SLA_TARGET_SECONDS)) {
+    sql = sql + " WHEN '" + priority + "' THEN " + SLA_TARGET_SECONDS[priority];
+  }
+  return sql + ' END';
+}
+
+// SQL that gives the seconds used so far: banked time plus the running part
+function elapsedSecondsSql(alias) {
+  return (
+    '(' + alias + '.sla_elapsed_seconds + COALESCE(EXTRACT(EPOCH FROM (now() - ' +
+    alias + '.sla_running_since)), 0))'
+  );
+}
+
+module.exports = { getSlaInfo, targetSecondsSql, elapsedSecondsSql };

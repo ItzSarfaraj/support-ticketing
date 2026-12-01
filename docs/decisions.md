@@ -199,8 +199,48 @@ indexed lookup on the primary key is tiny at this scale.
 
 **Status:** Active.
 
-## Decision 5
+## Decision 5: A ticket created by an agent is assigned to that agent
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+**What I chose:** when an agent creates a ticket, they become its primary
+assignee. When a supervisor creates one, they pick the assignee or leave it
+unassigned.
+
+**What I rejected:** leaving agent-created tickets unassigned, or making the
+agent choose an assignee.
+
+**Why:** agents only see tickets where they are the assignee or a collaborator.
+An unassigned ticket would disappear from the creator's own list the moment they
+made it.
+
+**Trade-offs:** an agent can't create a ticket for a colleague, and a supervisor
+has to do that. An unassigned ticket made by a supervisor is visible only to
+supervisors until someone is assigned.
+
+**Status:** Active.
+
+---
+
+## Decision 6: Each change and its timeline event in one transaction, with a row lock
+
+**What I chose:** every action that changes a ticket opens a transaction, locks
+that ticket's row with `FOR UPDATE`, makes the change, writes the timeline event,
+and commits. If any step fails, everything rolls back.
+
+**What I rejected:**
+- Saving the change and the event as separate statements. A failure in between
+  would leave a change with no history, and the timeline can't be edited later
+  to repair it.
+- No lock. Two requests on the same ticket at the same moment could both pass
+  the lifecycle check and overwrite each other.
+
+**Why:** the timeline must never disagree with the real state, and the history
+can't be rewritten, so it has to be right the first time.
+
+**Trade-offs:** requests on the same ticket wait for each other, and each
+transaction holds one connection from a small free-tier pool. Events saved in
+one transaction share a timestamp (`now()` is the transaction start), so I sort
+the timeline by time and then by id.
+
+**Status:** Active.
+
+---
