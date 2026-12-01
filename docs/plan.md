@@ -54,7 +54,7 @@ _Fill in after each session: what took longer than expected, what was faster,
 and why._
 
 - Session 1:
- | 1 | Repo setup, docs stubs, database schema, login and roles, seed script, minimal UI | Everything else depends on users, roles and the schema, so they came first. | 2h:30 |
+ | 1 | Repo setup, docs stubs, database schema, login and roles, seed script, minimal UI | Everything else depends on users, roles and the schema, so they came first. | 3h:00 |
 
 ## Estimated vs actual
 
@@ -84,7 +84,55 @@ and why._
 - Re-running `migrate.js` wipes all data, so the reset routine is always
   `node migrate.js` then `node seed.js`. I will put this in the README.
 
+
 - Session 2:
+ | 2 | Tickets, replies, collaborators, reassign, ticket lifecycle, SLA clock, queue with search and filters, bulk actions, CSV export, demo seed (server only, tested with Thunder Client) | The rules decide what every screen shows and what each role may do, so I built and tested the server first. | 4-HOURS |
+
+## Estimated vs actual
+
+- **Session 2:** took longer than the 2 hours I planned, and it covered the
+  server work I had planned across Sessions 2, 3 and 4.
+  - **What went as planned:** creating and editing tickets, archive and
+    restore, replies (internal and customer-visible), collaborators and
+    reassign, the lifecycle table with clear refusal messages, the SLA clock
+    that pauses in Pending, the customer-reply endpoint, the queue with search,
+    filters, sorting and pagination done in SQL, bulk close and reassign with a
+    per-ticket report, CSV export, and a seed with 30 demo tickets. Every change
+    and its timeline event are saved in one transaction.
+  - **What took extra time:**  As the Ui is not built yet i Have to use demo datas to test the overall working.   Tested the endpoints using postamn . Some error occured due to wrong imports and wrong file names. Tracked the    file corrected the error.Checking the endpoints with postaman takes time that i have not planned for.
+  - **What I changed from the plan:** I merged the server parts of Sessions 2,
+    3 and 4 into one longer session because the lifecycle, the permissions and
+    the queue depend on each other, and I wanted to test the rules before
+    building any screen. The rows for Sessions 3 and 4 now only contain the
+    screens.
+  - **What I did not build yet:** no ticket screens exist. Everything in this
+    session was tested through Thunder Client, and the queue page, ticket page,
+    create form, bulk buttons, alerts and dashboard are still to do.
+  - **What I moved:** the first deploy is still not done. It moves to Session 3.
+
+## What I cut or postponed (add these lines)
+
+- The first deploy is postponed again (see above).
+- Alerts and the dashboard are not started; they come next.
+- No automated tests yet. I tested by hand with a list of requests and the
+  expected result for each, including the permission refusals and the
+  per-ticket bulk report.
+- Customers do not log in. A customer reply is recorded by staff through an
+  endpoint, because I did not build email intake.
+
+## What I learned
+
+- A transaction saves a change and its timeline event together, so the history
+  can never disagree with the data. I also lock the ticket row while changing it
+  so two requests can't overwrite each other.
+- User input goes into SQL through placeholders (`$1`, `$2`), never into the
+  query text, which prevents SQL injection. Sort columns come from a fixed list
+  because placeholders can't be used for column names.
+- FILL IN one real thing you found out while testing, in your own words (for
+  example about route order, timestamps, or the lifecycle rules). Delete this
+  line if you have nothing to add.
+
+
 - Session 3:
 - Session 4:
 - Session 5:
