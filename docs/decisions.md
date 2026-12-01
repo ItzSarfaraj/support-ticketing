@@ -67,23 +67,137 @@ rules in the application. Raw SQL keeps everything visible and explainable.
 
 ---
 
-## Decision 2
+## Decision 2: JWT in the Authorization header, not cookies
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+**Date / session:** Session 1
 
-## Decision 3
+**Context**
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+After login the server has to give the browser something that proves who the
+user is on later requests. My React app will be hosted on Vercel and my API on
+Render, so they will sit on different domains.
 
-## Decision 4
+**What I chose**
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+On login the server returns a signed JWT (valid for 8 hours). The React app
+sends it on every request as `Authorization: Bearer <token>`. The server checks
+the signature in the `authenticate` middleware.
+
+**What I rejected**
+
+- **Session cookies.** Cookies are the safer place to store a login in a
+  browser, because JavaScript can't read an HttpOnly cookie. I rejected them
+  because the frontend and API are on different domains. Cross-site cookies need
+  exact CORS, `SameSite=None; Secure` and credentials settings on both sides,
+  and they behave differently across browsers. That is a lot of fiddly setup
+  with a real chance of breaking after deployment.
+
+**Why**
+
+A header token works the same on localhost and in production, with no
+cross-site cookie settings to get right. That keeps the time for the ten goals,
+not for debugging browser cookie rules.
+
+**Trade-offs I accept**
+
+- A token kept in browser storage can be stolen if the site has a cross-site
+  scripting (XSS) bug. A HttpOnly cookie would be safer here. I reduce the risk
+  with an 8-hour expiry, but I haven't removed it.
+- Logging out only deletes the token in the browser. The token itself stays
+  valid until it expires, because the server keeps no list of tokens.
+- The JWT secret must be in an environment variable. If it leaked, anyone could
+  forge a token.
+- _(Update after building the frontend: where I stored the token and what I did
+  about expiry.)_
+
+**Status:** Active.
+
+---
+
+## Decision 3: No public signup, supervisors create accounts
+
+**Date / session:** Session 1
+
+**Context**
+
+The brief needs accounts with an email and password and two roles. Supervisors
+have powers agents don't, such as reassigning any ticket and closing tickets.
+I had to decide how accounts come into existence.
+
+**What I chose**
+
+There is no registration endpoint open to the public. Accounts are created by a
+supervisor through `POST /users`, which requires the supervisor role. The first
+users (one supervisor and two agents) come from `seed.js`.
+
+**What I rejected**
+
+- **Open registration** with a role field or a default role. Anyone could sign
+  up, and if the role came from the request body they could simply send
+  `"role": "supervisor"` and give themselves supervisor powers. Even with
+  everyone defaulting to agent, strangers would get into a queue of customer
+  data.
+
+**Why**
+
+This is an internal tool for a company's own support staff, so the people who
+should have accounts are known in advance. Closing signup removes a whole class
+of privilege problems, and it matches the brief's idea that supervisors
+control who works on what.
+
+**Trade-offs I accept**
+
+- A supervisor has to create every account by hand, and there is no self-service
+  signup or password reset. For a small team that is fine, but it would not scale.
+- The demo accounts and their shared demo password live in the seed script. That
+  is acceptable for a demo, where only hashes are stored, but a real deployment
+  would need unique passwords and a change-password flow.
+- Because the first supervisor comes from the seed, the seed script must be run
+  before anyone can log in.
+
+**Status:** Active.
+
+---
+
+## Decision 4: Load the user from the database on every request
+
+**Date / session:** Session 1
+
+**Context**
+
+A JWT can carry data, so I could put the user's role inside the token and read
+it straight from there. That saves a database query per request. I had to decide
+whether to trust the token's contents or to look the user up each time.
+
+**What I chose**
+
+The token only carries the user's id. The `authenticate` middleware reads the
+current name, email and role from the `users` table on every request and puts
+them on `req.user`. Permission checks use that fresh row.
+
+**What I rejected**
+
+- **Trusting the role stored in the token.** It is faster, but a token stays
+  valid until it expires. If a supervisor were demoted to agent, or an account
+  were deleted, the old token would keep its old powers for up to 8 hours.
+
+**Why**
+
+The role decides what a person may do on the server, and the brief says that
+difference must be enforced there. I preferred that a role change takes effect
+on the next request, not whenever the token expires. The cost of one small
+indexed lookup on the primary key is tiny at this scale.
+
+**Trade-offs I accept**
+
+- One extra query on every authenticated request. At much higher traffic I would
+  add short-lived caching or put the role in a short-lived token.
+- Every request depends on the database being reachable, even for a simple check.
+- This design only works because I have a way to change a role or remove a user.
+  _(Note: I have not yet built a user edit or delete endpoint, so right now this
+  protects against a manual database change. Update this when that changes.)_
+
+**Status:** Active.
 
 ## Decision 5
 

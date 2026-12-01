@@ -54,21 +54,38 @@ _Fill in after each session: what took longer than expected, what was faster,
 and why._
 
 - Session 1:
+ | 1 | Repo setup, docs stubs, database schema, login and roles, seed script, minimal UI | Everything else depends on users, roles and the schema, so they came first. | 2h:30 |
+
+## Estimated vs actual
+
+- **Session 1:** took longer than the 2 hours I planned.
+  - **What went as planned:** the repo and folders, the schema (six tables with
+    constraints, indexes and append-only triggers), login with bcrypt and JWT,
+    the supervisor-only role check, and the seed script.
+  - **What took extra time:** connecting to Supabase (a `#` in my password broke
+    `.env`, I left square brackets in the connection string, and my username was
+    missing the project reference), a CORS error caused by an old dev server
+    holding port 5173, and finding that my seed script didn't exist, so there
+    were no users to log in with.
+  - **What I added that wasn't in the plan:** a small login UI and an organised
+    client folder structure. I did these now so I could test login from a real
+    browser and catch CORS problems early.
+  - **What I moved:** the first deploy was in my Session 1 plan, but I didn't do
+    it. It moves to session 3.
+
+## What I cut or postponed (add these lines)
+
+- Postponed the first deploy (see above).
+- No password reset, change-password or refresh tokens. They aren't needed for
+  the ten goals.
+
+## What I learned
+
+- Re-running `migrate.js` wipes all data, so the reset routine is always
+  `node migrate.js` then `node seed.js`. I will put this in the README.
+
 - Session 2:
 - Session 3:
 - Session 4:
 - Session 5:
 - Session 6:
-
-## What I cut
-
-_Fill in only what you really cut or simplified, and why. Examples of the kind
-of thing that goes here, if they apply to you:_
-
-- _A feature you skipped, and the reason._
-- _A shortcut you took and what the proper version would be._
-
-## Stretch ideas
-
-I did not start any stretch idea until all ten goals worked. _(Update this
-line to match what actually happened.)_
