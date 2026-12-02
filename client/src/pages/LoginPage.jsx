@@ -9,6 +9,8 @@ const DEMO = [
 ];
 const DEMO_PASSWORD = 'Password123';
 
+const TAG = 'rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-ink';
+
 export default function LoginPage() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
@@ -34,41 +36,55 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="login">
-      <section className="login-art">
+    <div className="grid min-h-full lg:grid-cols-[1.1fr_1fr]">
+      {/* Left: brand panel with the ticket stub */}
+      <section className="flex flex-col justify-between gap-10 bg-ink px-6 py-8 text-white lg:p-12">
         <div>
-          <h1>One queue for every customer request.</h1>
-          <p>
+          <h1 className="max-w-[14ch] text-4xl lg:text-5xl">
+            One queue for every customer request.
+          </h1>
+          <p className="mt-4 max-w-[40ch] text-slate-300">
             Pick up a ticket, reply, and move it along. Supervisors see everything;
             the response clock shows what needs attention first.
           </p>
         </div>
 
-        <div className="stub" aria-hidden="true">
-          <div className="stub-top">
-            <div className="stub-id">Ticket #1042</div>
-            <div className="stub-subject">Refund not received after cancellation</div>
-            <div className="stub-tags">
-              <span className="chip hot">High</span>
-              <span className="chip">Open</span>
-              <span className="chip">Billing</span>
+        <div className="max-w-sm rounded-lg bg-white text-ink" aria-hidden="true">
+          <div className="px-6 py-5">
+            <div className="text-sm text-muted">Ticket #1042</div>
+            <div className="font-heading mb-3 mt-1 text-lg font-semibold">
+              Refund not received after cancellation
+            </div>
+            <div className="flex gap-1.5">
+              <span className="rounded-full bg-danger-soft px-2.5 py-0.5 text-xs font-semibold text-danger">High</span>
+              <span className={TAG}>Open</span>
+              <span className={TAG}>Billing</span>
             </div>
           </div>
-          <div className="stub-tear" />
-          <div className="stub-bottom">
-            <div className="meter-label">
+
+          {/* The dashed tear line, with a notch on each side */}
+          <div className="relative border-t-2 border-dashed border-line">
+            <span className="absolute -left-3 -top-[13px] size-6 rounded-full bg-ink" />
+            <span className="absolute -right-3 -top-[13px] size-6 rounded-full bg-ink" />
+          </div>
+
+          <div className="px-6 py-5">
+            <div className="mb-1.5 flex justify-between text-sm">
               <span>Response time</span>
               <span>1h 15m left</span>
             </div>
-            <div className="meter"><div className="meter-fill" /></div>
+            <div className="h-2 overflow-hidden rounded-full bg-slate-200">
+              <div className="h-full w-2/3 bg-brand" />
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="login-form-wrap">
-        <form className="login-form" onSubmit={handleSubmit}>
-          <h2>Log in</h2>
-          <p className="lede">Use your work email and password.</p>
+      {/* Right: the form */}
+      <section className="flex items-center justify-center p-8">
+        <form className="w-full max-w-sm" onSubmit={handleSubmit}>
+          <h2 className="text-2xl">Log in</h2>
+          <p className="mb-6 mt-1 text-muted">Use your work email and password.</p>
 
           {error && <Notice tone="error">{error}</Notice>}
 
@@ -97,9 +113,9 @@ export default function LoginPage() {
             {busy ? 'Logging in…' : 'Log in'}
           </button>
 
-          <div className="demo">
-            <p>Demo accounts. These fill in the form for you.</p>
-            <div className="demo-buttons">
+          <div className="mt-7 border-t border-line pt-5">
+            <p className="mb-2.5 text-sm text-muted">Demo accounts. These fill in the form for you.</p>
+            <div className="flex flex-wrap gap-2">
               {DEMO.map((d) => (
                 <button
                   key={d.email}
