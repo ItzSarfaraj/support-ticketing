@@ -38,3 +38,12 @@ export function formatDuration(totalSeconds) {
   if (hours === 0) return minutes + 'm';
   return hours + 'h ' + minutes + 'm';
 }
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// "2026-11-02T00:00:00.000Z" becomes "2 Nov". Read as plain text so the
+// browser's timezone can't shift the day.
+export function formatWeek(value) {
+  const parts = String(value).slice(0, 10).split('-');
+  return Number(parts[2]) + ' ' + MONTHS[Number(parts[1]) - 1];
+}
