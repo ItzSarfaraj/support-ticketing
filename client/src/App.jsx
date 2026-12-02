@@ -1,11 +1,13 @@
-import { Routes, Route } from "react-router-dom";
-import ProtectedRoute from "./components/ProtectedRoute";
-import AppLayout from "./components/AppLayout";
-import LoginPage from "./pages/LoginPage";
-import HomePage from "./pages/HomePage";
-import QueuePage from "./pages/QueuePage";
-import TicketPage from "./pages/TicketPage";
+import { Routes, Route } from 'react-router-dom';
+import ProtectedRoute from './components/ProtectedRoute';
+import AppLayout from './components/AppLayout';
+import LoginPage from './pages/LoginPage';
+import DashboardPage from './pages/DashboardPage';
+import QueuePage from './pages/QueuePage';
+import AlertsPage from './pages/AlertsPage';
+import TicketPage from './pages/TicketPage';
 import TicketFormPage from './pages/TicketFormPage';
+import TeamPage from './pages/TeamPage';
 
 export default function App() {
   return (
@@ -18,11 +20,13 @@ export default function App() {
           </ProtectedRoute>
         }
       >
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={<DashboardPage />} />
         <Route path="/queue" element={<QueuePage />} />
-        <Route path="/tickets/:id" element={<TicketPage />} />
+        <Route path="/alerts" element={<AlertsPage />} />
         <Route path="/tickets/new" element={<TicketFormPage />} />
+        <Route path="/tickets/:id" element={<TicketPage />} />
         <Route path="/tickets/:id/edit" element={<TicketFormPage />} />
+        <Route path="/team" element={<TeamPage />} />
       </Route>
     </Routes>
   );
