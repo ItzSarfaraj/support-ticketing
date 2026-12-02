@@ -21,6 +21,10 @@ const EMPTY_FILTERS = {
   mine: false,
 };
 
+// Table cell styles, written once
+const TH = 'whitespace-nowrap border-b border-line px-3.5 py-3 text-sm font-semibold text-muted';
+const TD = 'border-b border-line px-3.5 py-3 align-middle';
+
 export default function QueuePage() {
   const { user } = useAuth();
   const isSupervisor = user.role === 'supervisor';
@@ -50,7 +54,6 @@ export default function QueuePage() {
     let ignore = false; // stops an old, slow response from overwriting a newer one
     setLoading(true);
 
-    // Object.assign copies the filters into a new object and adds paging to it
     const params = Object.assign({}, filters, { page: page, pageSize: 20 });
 
     getTickets(params)
@@ -74,7 +77,7 @@ export default function QueuePage() {
 
   // ----- filters -----
   function changeFilter(name, value) {
-    const next = Object.assign({}, filters); // copy
+    const next = Object.assign({}, filters);
     next[name] = value;
     setFilters(next);
     setPage(1); // a new filter always starts at the first page
@@ -152,16 +155,16 @@ export default function QueuePage() {
   // ----- page -----
   return (
     <>
-      <header className="page-head-row">
+      <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1>Queue</h1>
-          <p>
+          <p className="mt-1 text-muted">
             {isSupervisor
               ? 'Every ticket in the queue.'
               : 'Tickets where you are the assignee or a collaborator.'}
           </p>
         </div>
-        <div className="head-actions">
+        <div className="flex gap-2">
           <button className="btn btn-quiet" onClick={handleExport}>
             Export CSV
           </button>
@@ -171,7 +174,7 @@ export default function QueuePage() {
         </div>
       </header>
 
-      <form className="search-form" onSubmit={handleSearch}>
+      <form className="mb-3 flex gap-2" onSubmit={handleSearch}>
         <input
           className="input"
           type="search"
@@ -185,7 +188,7 @@ export default function QueuePage() {
         </button>
       </form>
 
-      <div className="filters">
+      <div className="mb-3 grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-2.5">
         <select className="input" aria-label="Status" value={filters.status}
           onChange={(e) => changeFilter('status', e.target.value)}>
           <option value="">All statuses</option>
@@ -233,15 +236,15 @@ export default function QueuePage() {
         </select>
       </div>
 
-      <div className="filter-checks">
+      <div className="mb-4 flex flex-wrap items-center gap-5">
         {isSupervisor && (
-          <label>
+          <label className="flex items-center gap-2">
             <input type="checkbox" checked={filters.mine}
               onChange={(e) => changeFilter('mine', e.target.checked)} />
             Only my tickets
           </label>
         )}
-        <label>
+        <label className="flex items-center gap-2">
           <input type="checkbox" checked={filters.archived}
             onChange={(e) => changeFilter('archived', e.target.checked)} />
           Show archived
@@ -255,9 +258,9 @@ export default function QueuePage() {
       {report && <BulkReport report={report} onClose={() => setReport(null)} />}
 
       {isSupervisor && selected.length > 0 && (
-        <div className="bulk-bar">
+        <div className="mb-3 flex flex-wrap items-center gap-2.5 rounded-lg border border-brand/25 bg-brand-soft px-4 py-2.5">
           <strong>{selected.length} selected</strong>
-          <select className="input" aria-label="Reassign to" value={bulkAgent}
+          <select className="input w-auto min-w-44" aria-label="Reassign to" value={bulkAgent}
             onChange={(e) => setBulkAgent(e.target.value)}>
             <option value="">Reassign to...</option>
             {agents.map((agent) => (
@@ -276,51 +279,61 @@ export default function QueuePage() {
         </div>
       )}
 
-      <div className={loading ? 'table-wrap loading' : 'table-wrap'}>
-        {data === null && loading && <p className="empty">Loading...</p>}
+      <div
+        className={
+          'overflow-x-auto rounded-lg border border-line bg-surface ' + (loading ? 'opacity-60' : '')
+        }
+      >
+        {data === null && loading && <p className="p-8 text-center text-muted">Loading...</p>}
 
         {data !== null && tickets.length === 0 && (
-          <p className="empty">No tickets match these filters.</p>
+          <p className="p-8 text-center text-muted">No tickets match these filters.</p>
         )}
 
         {tickets.length > 0 && (
-          <table className="table">
+          <table className="w-full border-collapse text-left">
             <thead>
               <tr>
                 {isSupervisor && (
-                  <th className="col-check">
+                  <th className={TH + ' w-10'}>
                     <input type="checkbox" aria-label="Select all tickets on this page"
                       checked={allSelected} onChange={toggleAll} />
                   </th>
                 )}
-                <th>ID</th>
-                <th>Subject</th>
-                <th>Status</th>
-                <th>Priority</th>
-                <th>Category</th>
-                <th>Assignee</th>
-                <th>Response time</th>
-                <th>Updated</th>
+                <th className={TH}>ID</th>
+                <th className={TH}>Subject</th>
+                <th className={TH}>Status</th>
+                <th className={TH}>Priority</th>
+                <th className={TH}>Category</th>
+                <th className={TH}>Assignee</th>
+                <th className={TH}>Response time</th>
+                <th className={TH}>Updated</th>
               </tr>
             </thead>
             <tbody>
               {tickets.map((ticket) => (
-                <tr key={ticket.id}>
+                <tr key={ticket.id} className="hover:bg-slate-50 [&:last-child>td]:border-b-0">
                   {isSupervisor && (
-                    <td className="col-check">
+                    <td className={TD + ' w-10'}>
                       <input type="checkbox" aria-label={'Select ticket ' + ticket.id}
                         checked={selected.includes(ticket.id)}
                         onChange={() => toggleOne(ticket.id)} />
                     </td>
                   )}
-                  <td className="ticket-id">#{ticket.id}</td>
-                  <td><Link to={'/tickets/' + ticket.id}>{ticket.subject}</Link></td>
-                  <td><StatusBadge status={ticket.status} /></td>
-                  <td><PriorityBadge priority={ticket.priority} /></td>
-                  <td>{CATEGORY_LABELS[ticket.category]}</td>
-                  <td>{ticket.assignee_name || 'Unassigned'}</td>
-                  <td><SlaBadge sla={ticket.sla} /></td>
-                  <td>{formatDateTime(ticket.updated_at)}</td>
+                  <td className={TD + ' tabular-nums text-muted'}>#{ticket.id}</td>
+                  <td className={TD}>
+                    <Link className="font-semibold text-ink hover:underline" to={'/tickets/' + ticket.id}>
+                      {ticket.subject}
+                    </Link>
+                  </td>
+                  <td className={TD}><StatusBadge status={ticket.status} /></td>
+                  <td className={TD}><PriorityBadge priority={ticket.priority} /></td>
+                  <td className={TD}>{CATEGORY_LABELS[ticket.category]}</td>
+                  <td className={TD}>{ticket.assignee_name || 'Unassigned'}</td>
+                  <td className={TD}><SlaBadge sla={ticket.sla} /></td>
+                  <td className={TD + ' whitespace-nowrap text-sm text-muted'}>
+                    {formatDateTime(ticket.updated_at)}
+                  </td>
                 </tr>
               ))}
             </tbody>
