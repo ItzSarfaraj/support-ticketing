@@ -134,6 +134,37 @@ and why._
 
 
 - Session 3:
+ | 3 | First screen: queue page with search, filters, sorting, pagination, CSV export and bulk actions | The queue is the main screen and tests the server rules in a real browser, so it came before the other pages. | 1h:00 |
+
+## Estimated vs actual
+
+- **Session 3:** took about 1 hour. It was the first session with screens, because
+  Sessions 1 and 2 covered the rules on the server.
+  - **What went as planned:** the queue page works end to end. Search, the
+    status, priority, category and assignee filters, sorting, and pagination with
+    the total number of matches are all done by the server and not in the
+    browser. CSV export downloads the currently filtered queue. Supervisors can
+    select tickets and bulk reassign or bulk close, and the page shows what
+    succeeded and what was refused for each ticket.
+  - **What took extra time:** FILL IN, or delete this line if nothing did.
+  - **What I did not build yet:** the ticket page, the create and edit form, the
+    alerts page with its navigation badge, and the dashboard.
+  - **What I moved:** the first deploy, which is now planned for Session 4.
+
+## What I cut or postponed (add these lines)
+
+- The first deploy is postponed again (see above).
+- No live-updating clock. The response time shows its state at the moment the page
+  loads, and reloading refreshes it.
+- No automated tests yet. I check each screen by hand against a list of actions
+  and the expected result.
+
+## What I learned
+
+- When filters change, the page must go back to page 1, and a slow old response
+  must not overwrite a newer one.
+- I implemented the search,pagination and filtering feature step by step bcz i wanted to learn, how to create and implement searching, pagination and filter.
+
 - Session 4:
 - Session 5:
 - Session 6:

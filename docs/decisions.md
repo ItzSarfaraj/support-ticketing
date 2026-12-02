@@ -244,3 +244,23 @@ the timeline by time and then by id.
 **Status:** Active.
 
 ---
+
+## Decision: Tailwind for page styling, with common styles in index.css
+
+**What I chose:** `index.css` holds the design tokens, base styles and shared
+pieces (buttons, form fields, notices, chips, panels). Individual pages and
+components are styled with Tailwind utility classes. The tokens are exposed to
+Tailwind through `@theme`, so there is one source of truth for colours and
+fonts.
+
+**What I rejected:** plain CSS for everything (my first choice), where each new
+page added more rules to one growing file.
+
+**Why:** page styles live next to the markup they affect, so deleting a page
+deletes its styles, and there is no stale CSS left behind in a shared file.
+
+**Trade-offs:** longer class lists in the markup, and I paid to restyle screens I
+had already built. I migrated one screen at a time, using a temporary
+`legacy.css` so the two systems never styled the same element.
+
+**Status:** **Reversed** from "plain CSS only".
