@@ -166,5 +166,63 @@ and why._
 - I implemented the search,pagination and filtering feature step by step bcz i wanted to learn, how to create and implement searching, pagination and filter.
 
 - Session 4:
+ | 4 | Tailwind for page styling, ticket page, create and edit form, alerts page with navigation badge, dashboard with charts, Team page, top navbar, final visual polish | The ticket page is where agents spend their time and where most lifecycle rules show up, so it came first. The rest followed the order of the ten goals. | FILL-IN-HOURS |
+
+## Estimated vs actual
+
+- **Session 4:** took about 3hr, took  longer than planned, because it
+  covered all the remaining screens".
+  - **What went as planned:** every goal now has a screen.
+    - *Ticket page:* a timeline of replies, status changes, reassignments and
+      collaborators in time order, with internal notes and customer replies shown
+      differently. Staff can reply, add an internal note, or log what the customer
+      wrote, and a pending ticket goes back to open when the customer replies. The
+      status buttons only show moves the server allows, and the server still
+      refuses anything else. Supervisors can reassign and add collaborators, and
+      any ticket can be archived and restored.
+    - *Create and edit form:* one page serves both. An agent's new ticket is
+      assigned to them, and a supervisor can choose the assignee.
+    - *Alerts and dashboard:* an alerts page with a count badge in the navigation
+      and an Acknowledge button for the assignee. The dashboard shows the four
+      headline numbers, a donut for tickets by status, an area chart of tickets
+      resolved per week over the last eight weeks, and a table by agent for
+      supervisors. Both charts are drawn as SVG by my own components.
+  - **What I changed from the plan:**
+    - I decided that `index.css` would hold only common styling and that each
+      page would use Tailwind. This reverses my earlier choice of plain CSS only
+      and is recorded in `decisions.md`. I then restyled the login, queue and
+      other pages to match.
+    - I added a Team page so supervisors can create accounts, because the server
+      endpoint existed but nothing in the interface used it.
+    - I replaced the sidebar with a top navbar to give the queue table and the
+      ticket page more width.
+    - I did a final visual pass: a refined palette, page and card animations,
+      tilting cards, and the hand-built charts.
+  - **What I did not build yet:** the deploy, `SUBMISSION.md` and the README. These
+    are planned for Session 5, together with the remaining documentation.
+  - **What I moved:** the first deploy, again. It moves to Session 5.
+
+## What I cut or postponed (add these lines)
+
+- The first deploy is postponed again (see above).
+- No screen to edit, deactivate or delete an account. A supervisor can only create
+  one. The brief doesn't ask for more.
+- The response clock shows its state when the page loads and doesn't tick live.
+  The alert badge refreshes when the page changes and once a minute, not through
+  websockets.
+- No chart or animation library. Two charts did not justify a dependency.
+- No automated tests. I check each screen by hand against a list of actions and
+  the expected result. FILL IN whether the key checks have been run yet.
+
+## What I learned
+
+- The buttons only hide what the server would refuse. The server checks every
+  move, so the interface is a convenience and not the security.
+- A Tailwind utility cannot override a normal rule outside its layers, so shared
+  styles go in the `components` layer and one-off styling goes in the markup.
+- Two effects that both use `transform` on one element fight each other, so the
+  page-entry animation sits on a wrapper and the tilt sits inside it.
+
+  
 - Session 5:
 - Session 6:
