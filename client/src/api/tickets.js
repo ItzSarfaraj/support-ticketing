@@ -30,3 +30,46 @@ export function bulkReassign(ticketIds, assigneeId) {
     body: { ticketIds: ticketIds, assigneeId: assigneeId },
   });
 }
+
+export function getTicket(id) {
+  return api('/tickets/' + id);
+}
+
+export function changeTicketStatus(id, status) {
+  return api('/tickets/' + id + '/status', { method: 'POST', body: { status: status } });
+}
+
+export function addReply(id, body, isInternal) {
+  return api('/tickets/' + id + '/replies', {
+    method: 'POST',
+    body: { body: body, isInternal: isInternal },
+  });
+}
+
+export function logCustomerReply(id, body) {
+  return api('/tickets/' + id + '/customer-reply', { method: 'POST', body: { body: body } });
+}
+
+export function addCollaborator(id, userId) {
+  return api('/tickets/' + id + '/collaborators', { method: 'POST', body: { userId: userId } });
+}
+
+export function reassignTicket(id, assigneeId) {
+  return api('/tickets/' + id + '/reassign', { method: 'POST', body: { assigneeId: assigneeId } });
+}
+
+export function archiveTicket(id) {
+  return api('/tickets/' + id + '/archive', { method: 'POST' });
+}
+
+export function restoreTicket(id) {
+  return api('/tickets/' + id + '/restore', { method: 'POST' });
+}
+
+export function createTicket(fields) {
+  return api('/tickets', { method: 'POST', body: fields });
+}
+
+export function updateTicket(id, fields) {
+  return api('/tickets/' + id, { method: 'PATCH', body: fields });
+}

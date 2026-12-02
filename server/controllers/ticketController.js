@@ -4,7 +4,11 @@ const HttpError = require("../utils/httpError");
 const { recordEvent } = require("../utils/events");
 const { parseId, loadTicketForUser } = require("../utils/ticketAccess");
 const { PRIORITIES, CATEGORIES } = require("../utils/constants");
-const { assertMoveAllowed, changeStatus } = require("../utils/lifecycle");
+const {
+  ALLOWED_MOVES,
+  assertMoveAllowed,
+  changeStatus,
+} = require("../utils/lifecycle");
 const { getSlaInfo } = require("../utils/sla");
 
 // ---------- small validators ----------
@@ -111,9 +115,20 @@ async function getTicket(req, res, next) {
     ]);
 
     const ticketRow = ticket.rows[0];
+
+    // Which status buttons to offer. The server still checks every move.
+    const allowedMoves = ALLOWED_MOVES[ticketRow.status].filter(
+      function (status) {
+        if (ticketRow.status === "pending" && status === "open") return false; // only via customer reply
+        if (status === "closed" && req.user.role !== "supervisor") return false;
+        return true;
+      },
+    );
+
     res.json({
       ticket: ticketRow,
       sla: getSlaInfo(ticketRow),
+      allowedMoves: allowedMoves,
       collaborators: collaborators.rows,
       timeline: timeline.rows,
     });
