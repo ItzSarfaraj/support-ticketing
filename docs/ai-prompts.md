@@ -72,3 +72,131 @@ injection.
 ### What I corrected
 I replaced the compact version with the simple one so I could follow every
 line. And modify the some statements for my own understandings
+
+# Additional AI Prompts
+
+## Database Schema and Backend Architecture
+
+### Prompt
+
+"Based on the requirements of my Support Ticketing application, help me design a PostgreSQL database schema. Identify the necessary tables, their relationships, primary keys, foreign keys, and important constraints. Explain why each table is required and how the tables will work together during the ticket lifecycle. Keep the design simple enough for a fresher to understand and implement."
+
+### What I Got
+
+A proposed database structure with separate tables for users, tickets, ticket status history, comments, and other supporting information. I also got explanations of relationships and how foreign keys maintain data consistency.
+
+### What I Corrected
+
+I reviewed the proposed structure against the actual project requirements and avoided adding unnecessary tables or fields. I made sure the schema supported the required ticket lifecycle and reporting functionality.
+
+---
+
+## Implementing Backend APIs
+
+### Prompt
+
+"Help me implement REST APIs for my Support Ticketing application using Node.js and Express. Start with the ticket creation API. Explain the request body, validation, database query, response structure, and error handling. Keep the code readable and follow a simple controller-route structure."
+
+### What I Got
+
+A step-by-step implementation of backend routes and controllers, including request validation, PostgreSQL queries, HTTP status codes, and error handling.
+
+### What I Corrected
+
+I checked the generated API logic against my database schema and adjusted the queries and field names to match the actual tables. I also made sure the API returned meaningful responses instead of generic success messages.
+
+---
+
+## Implementing Ticket Lifecycle and Status Management
+
+### Prompt
+
+"Help me implement the ticket lifecycle for my application. Explain how a ticket should move through different statuses, who is allowed to change its status, and how to maintain a history of status changes. Consider ticket creation, assignment, acknowledgement, resolution, closure, and reopening. Do not allow invalid status transitions."
+
+### What I Got
+
+An explanation of ticket lifecycle management, possible status transitions, and backend logic for validating status changes and recording their history.
+
+### What I Corrected
+
+I compared the suggested transitions with the assessment requirements and adjusted the allowed transitions. I kept the lifecycle rules in the backend so that invalid transitions could not be performed simply by changing frontend values.
+
+---
+
+## Implementing SLA Stopwatch and Alert Acknowledgement
+
+### Prompt
+
+"Help me understand and implement the SLA stopwatch in my ticketing application. Explain when the timer should start, when it should stop, how acknowledgement affects the timer, and how overdue tickets should be identified. Give me a simple implementation using Node.js and PostgreSQL. Also explain how to handle edge cases."
+
+### What I Got
+
+An explanation of SLA tracking, time calculations, acknowledgement timestamps, overdue conditions, and how to calculate elapsed time using database timestamps.
+
+### What I Corrected
+
+I reviewed the suggested timer logic against my own SLA decisions. I made sure the timer followed the actual assessment rules instead of blindly accepting the suggested implementation.
+
+---
+
+## Frontend and Backend Integration
+
+### Prompt
+
+"Help me connect my React frontend with my Express backend. Explain how to call the ticket APIs using Axios, send the required request data, handle loading and error states, and update the UI after successful operations. Keep the implementation simple and use reusable functions where possible."
+
+### What I Got
+
+Examples of Axios API calls, frontend state management, API response handling, and integration between React components and backend endpoints.
+
+### What I Corrected
+
+I adjusted the API URLs and request fields to match my actual backend implementation. I also checked that the frontend displayed appropriate messages when an API request failed.
+
+---
+
+## Debugging and Error Handling
+
+### Prompt
+
+"I am facing an issue in my Support Ticketing application. I will share the relevant code and error message. First explain what the error means, identify its possible root cause, and then guide me through fixing it step by step. Do not rewrite the entire file unless necessary. Preserve the existing application structure."
+
+### What I Got
+
+Help identifying errors, understanding their causes, and debugging database queries, backend APIs, and frontend integration issues.
+
+### What I Corrected
+
+I did not apply every suggested fix immediately. I tested the changes individually, checked the actual error messages, and verified whether the issue was resolved before moving to the next part.
+
+---
+
+## Testing and Validation
+
+### Prompt
+
+"Help me prepare test cases for my Support Ticketing application based on the assessment requirements. Include positive test cases, negative test cases, invalid status transitions, SLA violations, unauthorized access, and database validation. Explain the expected result of each test case."
+
+### What I Got
+
+A collection of test scenarios covering normal application operations, invalid inputs, authorization, ticket lifecycle rules, and edge cases.
+
+### What I Corrected
+
+I prioritized the test cases according to the assessment requirements and manually verified important scenarios instead of relying only on the generated test cases.
+
+---
+
+## README and Project Documentation
+
+### Prompt
+
+"Help me prepare professional documentation for my Support Ticketing application. Explain the project overview, technology stack, application architecture, database structure, important features, API endpoints, environment variables, and setup instructions. Write the documentation in simple and understandable language suitable for a technical assessment."
+
+### What I Got
+
+A structured README with project information, installation instructions, configuration details, and explanations of the main application features.
+
+### What I Corrected
+
+I verified the commands, API endpoints, environment variable names, and setup instructions against my actual project. I removed explanations of features that were not implemented and updated the documentation to reflect the final application.

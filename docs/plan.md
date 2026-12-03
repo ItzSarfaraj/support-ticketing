@@ -32,12 +32,12 @@ goals, not into learning a new tool. See `decisions.md` for the trade-offs.
 
 | # | Focus | Why this order | Estimated | Actual |
 |---|-------|----------------|-----------|--------|
-| 1 | Repo setup, docs stubs, DB schema, auth, roles middleware, seed script, first deploy | Everything depends on users, roles and the schema. Deploying early surfaces hosting problems while there is still time to fix them. | 2h | _fill in_ |
-| 2 | Tickets CRUD, archive/restore, replies, writing timeline events | The core data. The timeline events are written from the start so history is never missing. | 2h | _fill in_ |
-| 3 | Lifecycle transition table, SLA clock, reopen window, collaborators | The hardest logic. Done early so the other features can rely on it. | 2h | _fill in_ |
-| 4 | Queue: search, filters, sorting, pagination, "my tickets", bulk reassign/close, CSV export | Needs tickets, roles and collaborators to already exist. | 2h | _fill in_ |
-| 5 | Dashboard, SLA alerts, nav badge, acknowledgement | Reads data produced by earlier sessions, so it comes last among features. | 2h | _fill in_ |
-| 6 | Tests for the lifecycle and permissions, UI polish, final deploy, SUBMISSION.md, finishing docs | Buffer for things that went wrong, plus the submission requirements. | 2h | _fill in_ |
+| 1 | Repo setup, docs stubs, DB schema, auth, roles middleware, seed script, first deploy | Everything depends on users, roles and the schema. Deploying early surfaces hosting problems while there is still time to fix them. | 2h |
+| 2 | Tickets CRUD, archive/restore, replies, writing timeline events | The core data. The timeline events are written from the start so history is never missing. | 2h |
+| 3 | Lifecycle transition table, SLA clock, reopen window, collaborators | The hardest logic. Done early so the other features can rely on it. | 2h |
+| 4 | Queue: search, filters, sorting, pagination, "my tickets", bulk reassign/close, CSV export | Needs tickets, roles and collaborators to already exist. | 2h |
+| 5 | Dashboard, SLA alerts, nav badge, acknowledgement | Reads data produced by earlier sessions, so it comes last among features. | 2h |
+| 6 | Tests for the lifecycle and permissions, UI polish, final deploy, SUBMISSION.md, finishing docs | Buffer for things that went wrong, plus the submission requirements. | 2h |
 
 ## Build order and reasoning
 
@@ -166,7 +166,7 @@ and why._
 - I implemented the search,pagination and filtering feature step by step bcz i wanted to learn, how to create and implement searching, pagination and filter.
 
 - Session 4:
- | 4 | Tailwind for page styling, ticket page, create and edit form, alerts page with navigation badge, dashboard with charts, Team page, top navbar, final visual polish | The ticket page is where agents spend their time and where most lifecycle rules show up, so it came first. The rest followed the order of the ten goals. | FILL-IN-HOURS |
+ | 4 | Tailwind for page styling, ticket page, create and edit form, alerts page with navigation badge, dashboard with charts, Team page, top navbar, final visual polish | The ticket page is where agents spend their time and where most lifecycle rules show up, so it came first. The rest followed the order of the ten goals. | 3 HOURS |
 
 ## Estimated vs actual
 
@@ -225,4 +225,44 @@ and why._
 
   
 - Session 5:
+  | 5 | Deployment, environment configuration, database connection on production, demo data setup, and end-to-end testing | After completing all screens, I deployed the application and tested the complete workflow using both agent and supervisor accounts. | 1h:00 |
+
+## Estimated vs actual
+
+- **Session 5:** took around 1 hours.
+  - **What went as planned:** deployed the frontend, backend, and database using their respective hosting services. Configured environment variables and connected the deployed frontend with the production API. Added demo data and tested the application using both roles.
+  - **What took extra time:** configuring production environment variables, checking the database connection, and fixing deployment-related issues.
+  - **What I tested:** login, ticket creation, replies, status transitions, permissions, collaborators, bulk actions, CSV export, dashboard, and SLA alerts.
+  - **What I changed:** fixed issues discovered during testing and verified the main workflows on the deployed application.
+
+## What I cut or postponed
+
+- No additional stretch features were added.
+- Focused on making the existing ten requirements work reliably rather than adding new functionality.
+
+## What I learned
+
+- Local and production environments can behave differently because of environment variables, CORS configuration, and database connection settings.
+- Testing the complete workflow with different user roles helps identify issues that individual endpoint testing may miss.
+
 - Session 6:
+  | 6 | Final tuning, bug fixes, UI consistency, documentation review, README and SUBMISSION.md, final verification | The main features were already implemented, so this session was reserved for improving reliability and preparing the final submission. | 1 h:00 |
+
+## Estimated vs actual
+
+- **Session 6:** took around 1 hr.
+  - **What went as planned:** reviewed the application, fixed remaining UI and functional issues, checked the main workflows again, and completed the project documentation.
+  - **What I refined:** adjusted spacing, responsiveness, button states, loading indicators, and error messages. Made small improvements to the dashboard and ticket pages.
+  - **Documentation:** reviewed `architecture.md`, `schema.md`, `plan.md`, `decisions.md`, and `ai-prompts.md`. Updated the README and completed `SUBMISSION.md`.
+  - **Final verification:** checked the deployed application using both supervisor and agent accounts and verified that the main requirements were working.
+
+## What I cut or postponed
+
+- Did not implement optional stretch features.
+- Did not add automated real-time updates using WebSockets.
+- Left further performance optimization and additional automated testing for future improvements.
+
+## What I learned
+
+- A final review is important because features that work individually can still have integration issues.
+- Keeping documentation updated alongside implementation makes it easier to explain technical decisions and project limitations.
