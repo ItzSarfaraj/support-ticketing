@@ -50,6 +50,44 @@ function StatCard({ label, caption, value, danger, to, bar }) {
   );
 }
 
+// A labelled progress bar, value is a whole number from 0 to 100
+function HealthBar({ label, value, caption, tone }) {
+  const shown = Math.max(0, Math.min(100, value));
+  return (
+    <div>
+      <div className="mb-1.5 flex items-baseline justify-between text-sm">
+        <span className="font-medium">{label}</span>
+        <span className="font-semibold tabular-nums">{shown}%</span>
+      </div>
+      <div
+        className="h-2.5 overflow-hidden rounded-full bg-slate-200"
+        role="progressbar"
+        aria-label={label}
+        aria-valuenow={shown}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
+        <div
+          className={'h-full rounded-full transition-all duration-700 ' + tone}
+          style={{ width: shown + '%' }}
+        />
+      </div>
+      <p className="mb-0 mt-1 text-xs text-muted">{caption}</p>
+    </div>
+  );
+}
+
+// A small number with a label, used in the highlights panel
+function Highlight({ label, value, note }) {
+  return (
+    <div className="rounded-lg border border-line px-4 py-3">
+      <div className="text-sm text-muted">{label}</div>
+      <div className="font-heading mt-0.5 text-2xl font-bold tabular-nums">{value}</div>
+      <div className="text-xs text-muted">{note}</div>
+    </div>
+  );
+}
+
 // A thin bar showing how an agent's tickets split across the five statuses
 function MixBar({ counts }) {
   let total = 0;
@@ -94,6 +132,13 @@ function DashboardSkeleton() {
 // Each block fades up a little after the one before it
 function rise(index) {
   return { animationDelay: index * 80 + 'ms' };
+}
+
+function greeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
 }
 
 export default function DashboardPage() {
@@ -142,16 +187,67 @@ export default function DashboardPage() {
   }));
   const byStatus = data.byStatus.map((row) => ({ key: row.status, value: row.count }));
 
+  // Numbers for the health panel, worked out from what the API already sends
+  const countOf = (key) => {
+    const row = byStatus.find((r) => r.key === key);
+    return row ? row.value : 0;
+  };
+  const activeTickets = countOf('new') + countOf('open') + countOf('pending');
+  const finishedTickets = countOf('resolved') + countOf('closed');
+  const allTickets = activeTickets + finishedTickets;
+
+  const resolutionRate = allTickets > 0 ? Math.round((finishedTickets / allTickets) * 100) : 0;
+  const onTrack = Math.max(activeTickets - h.breaching, 0);
+  const slaHealth = activeTickets > 0 ? Math.round((onTrack / activeTickets) * 100) : 100;
+  const waitingOnUs = countOf('new') + countOf('open');
+  const ourShare = activeTickets > 0 ? Math.round((waitingOnUs / activeTickets) * 100) : 0;
+
+  // Numbers for the highlights panel
+  let weekTotal = 0;
+  let bestWeek = null;
+  for (const week of weekly) {
+    weekTotal = weekTotal + week.value;
+    if (bestWeek === null || week.value > bestWeek.value) bestWeek = week;
+  }
+  const weekAverage = weekly.length > 0 ? (weekTotal / weekly.length).toFixed(1) : '0';
+
+  const isSupervisor = user.role === 'supervisor';
+
   return (
     <>
-      <header className="mb-6 animate-rise">
-        <h1>Hello, {firstName}</h1>
-        <p className="mt-1 text-muted">
-          {user.role === 'supervisor'
-            ? 'Numbers for the whole queue.'
-            : 'Numbers for tickets where you are the assignee or a collaborator.'}
-        </p>
+      <header className="mb-6 flex animate-rise flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1>
+            {greeting()}, {firstName}
+          </h1>
+          <p className="mt-1 text-muted">
+            {isSupervisor
+              ? 'Numbers for the whole queue.'
+              : 'Numbers for tickets where you are the assignee or a collaborator.'}
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Link to="/queue" className="btn btn-primary">
+            Open queue
+          </Link>
+          <Link to="/alerts" className="btn btn-quiet">
+            View alerts
+          </Link>
+        </div>
       </header>
+
+      {h.breaching > 0 && (
+        <Link
+          to="/alerts"
+          className="mb-6 flex animate-rise items-center justify-between gap-4 rounded-xl bg-danger-soft px-5 py-4 text-danger transition-opacity hover:opacity-90"
+        >
+          <span className="font-semibold">
+            {h.breaching} {h.breaching === 1 ? 'ticket is' : 'tickets are'} past the target response
+            time.
+          </span>
+          <span className="whitespace-nowrap text-sm font-semibold underline">Review alerts</span>
+        </Link>
+      )}
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card, i) => (
@@ -175,8 +271,54 @@ export default function DashboardPage() {
         </section>
       </div>
 
-      {user.role === 'supervisor' && (
+      <div className="mb-6 grid gap-6 lg:grid-cols-2">
         <section className="panel animate-rise" style={rise(7)}>
+          <h2>Queue health</h2>
+          <p className="mb-5 mt-1 text-sm">How the queue is doing right now.</p>
+          <div className="grid gap-5">
+            <HealthBar
+              label="Resolution rate"
+              value={resolutionRate}
+              tone="bg-violet-500"
+              caption={finishedTickets + ' of ' + allTickets + ' tickets are resolved or closed'}
+            />
+            <HealthBar
+              label="Within target response time"
+              value={slaHealth}
+              tone={h.breaching > 0 ? 'bg-amber-500' : 'bg-brand'}
+              caption={onTrack + ' of ' + activeTickets + ' active tickets are on track'}
+            />
+            <HealthBar
+              label="Waiting on us"
+              value={ourShare}
+              tone="bg-blue-500"
+              caption={waitingOnUs + ' active tickets need a reply from the team'}
+            />
+          </div>
+        </section>
+
+        <section className="panel animate-rise" style={rise(8)}>
+          <h2>Weekly highlights</h2>
+          <p className="mb-5 mt-1 text-sm">From the last eight weeks of resolved tickets.</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Highlight label="Resolved in total" value={weekTotal} note="Across all eight weeks" />
+            <Highlight label="Average per week" value={weekAverage} note="Resolved tickets" />
+            <Highlight
+              label="Best week"
+              value={bestWeek ? bestWeek.value : 0}
+              note={bestWeek ? 'Week of ' + bestWeek.label : 'No resolved tickets yet'}
+            />
+            <Highlight
+              label="Active right now"
+              value={activeTickets}
+              note="New, open and pending"
+            />
+          </div>
+        </section>
+      </div>
+
+      {isSupervisor && (
+        <section className="panel animate-rise" style={rise(9)}>
           <h2>Tickets by agent</h2>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full border-collapse text-left">

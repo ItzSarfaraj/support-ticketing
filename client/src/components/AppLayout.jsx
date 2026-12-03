@@ -10,6 +10,16 @@ const NAV = [
   { to: '/team', label: 'Team', supervisorOnly: true },
 ];
 
+// "Sam Supervisor" -> "SS"
+function initials(name) {
+  return name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
+}
+
 function Shell() {
   const { user, logout } = useAuth();
   const { count, breaching, refresh } = useAlertCount();
@@ -20,26 +30,34 @@ function Shell() {
     refresh();
   }, [location.pathname, refresh]);
 
+  // Agents never see links marked supervisorOnly
+  const links = NAV.filter((item) => !item.supervisorOnly || user.role === 'supervisor');
+
   return (
     <div className="min-h-full">
-      <header className="sticky top-0 z-10 bg-ink text-white">
+      <header className="sticky top-0 z-10 border-b border-white/10 bg-ink text-white shadow-lg shadow-black/10">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3 md:px-10">
-          <div className="font-heading text-xl font-bold">Support Queue</div>
+          <NavLink to="/" className="flex items-center gap-2.5" aria-label="Support Queue home">
+            <span className="grid size-8 place-items-center rounded-lg bg-brand font-heading text-sm font-bold">
+              SQ
+            </span>
+            <span className="font-heading text-xl font-bold">Support Queue</span>
+          </NavLink>
 
           {/* On a phone the links drop to their own row under the brand */}
           <nav
             className="order-last flex w-full gap-1 overflow-x-auto md:order-none md:w-auto"
             aria-label="Main"
           >
-            {NAV.map((item) => (
+            {links.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  'flex items-center gap-2 whitespace-nowrap rounded px-3 py-2 font-medium transition-colors ' +
+                  'relative flex items-center gap-2 whitespace-nowrap rounded px-3 py-2 font-medium transition-colors ' +
                   (isActive
-                    ? 'bg-white/15 text-white'
+                    ? "bg-white/15 text-white after:absolute after:inset-x-3 after:-bottom-3 after:h-0.5 after:rounded-full after:bg-brand after:content-[''] md:after:bottom-[-13px]"
                     : 'text-slate-300 hover:bg-white/10 hover:text-white')
                 }
               >
@@ -60,8 +78,18 @@ function Shell() {
           </nav>
 
           <div className="ml-auto flex items-center gap-3">
-            <strong className="hidden sm:block">{user.name}</strong>
-            <span className={'chip chip-' + user.role}>{user.role}</span>
+            <div className="flex items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="grid size-8 place-items-center rounded-full bg-white/15 text-xs font-bold"
+              >
+                {initials(user.name)}
+              </span>
+              <div className="hidden leading-tight sm:block">
+                <div className="text-sm font-semibold">{user.name}</div>
+                <div className="text-xs capitalize text-slate-300">{user.role}</div>
+              </div>
+            </div>
             <button
               className="btn btn-sm border-white/30 text-white hover:border-white"
               onClick={logout}
