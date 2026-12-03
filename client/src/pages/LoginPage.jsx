@@ -4,12 +4,6 @@ import { useAuth } from "../context/AuthContext";
 import Notice from "../components/Notice";
 import TiltCard from "../components/TiltCard";
 
-const DEMO = [
-  { label: "Supervisor", email: "supervisor@example.com" },
-  { label: "Agent", email: "asha@example.com" },
-];
-const DEMO_PASSWORD = "Password123";
-
 const TAG =
   "rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-ink";
 
@@ -18,6 +12,7 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -28,7 +23,7 @@ export default function LoginPage() {
     setError("");
     setBusy(true);
     try {
-      await login(email, password);
+      await login(email.trim(), password);
       navigate("/");
     } catch (err) {
       setError(err.message);
@@ -111,20 +106,34 @@ export default function LoginPage() {
             <input
               type="email"
               autoComplete="username"
+              autoFocus
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
             />
           </label>
+
           <label className="field">
             <span>Password</span>
-            <input
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                className="w-full pr-16"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              <button
+                type="button"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted hover:text-ink"
+                onClick={() => setShowPassword((shown) => !shown)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
           </label>
 
           <button
@@ -134,27 +143,6 @@ export default function LoginPage() {
           >
             {busy ? "Logging in…" : "Log in"}
           </button>
-
-          <div className="mt-7 border-t border-line pt-5">
-            <p className="mb-2.5 text-sm text-muted">
-              Demo accounts. These fill in the form for you.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {DEMO.map((d) => (
-                <button
-                  key={d.email}
-                  type="button"
-                  className="btn btn-quiet"
-                  onClick={() => {
-                    setEmail(d.email);
-                    setPassword(DEMO_PASSWORD);
-                  }}
-                >
-                  {d.label}
-                </button>
-              ))}
-            </div>
-          </div>
         </form>
       </section>
     </div>
